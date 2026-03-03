@@ -1,0 +1,134 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.hotel.manage.user.dao.mapper.RoleMapper">
+    <resultMap id="BaseResultMap" type="com.hotel.model.user.Role">
+        <id column="id" jdbcType="INTEGER" property="id"/>
+        <result column="role_name" jdbcType="VARCHAR" property="roleName"/>
+        <result column="keyword" jdbcType="VARCHAR" property="keyword"/>
+        <result column="description" jdbcType="VARCHAR" property="description"/>
+        <result column="create_date" jdbcType="TIMESTAMP" property="createDate"/>
+    </resultMap>
+
+
+    <sql id="Base_Column_List">
+        id,
+        role_name,
+        keyword,
+        description,
+        create_date
+    </sql>
+
+    <select id="selectByPrimaryKey" parameterType="java.lang.Integer" resultMap="BaseResultMap">
+        select
+        <include refid="Base_Column_List"/>
+        from `${prefix}role`
+        where id = #{id,jdbcType=INTEGER}
+    </select>
+
+    <select id="selectByCondition" resultMap="BaseResultMap">
+        select
+        <include refid="Base_Column_List"></include>
+        from
+        `${prefix}role`
+        where 1=1
+        <if test="roleName != null">
+            and role_name like "%"#{roleName}"%"
+        </if>
+        <if test="keyword != null">
+            and keyword like "%"#{keyword}"%"
+        </if>
+        ORDER BY id ASC
+    </select>
+
+    <select id="selectByKeyword" resultMap="BaseResultMap">
+        select
+        <include refid="Base_Column_List"></include>
+        from
+        `${prefix}role`
+        where keyword = #{keyword,jdbcType=VARCHAR}
+    </select>
+
+    <select id="getByUserId" resultMap="BaseResultMap">
+        select
+            r.*
+        from ${prefix}user_role ur
+        right join `${prefix}role` r on ur.role_id=r.id
+        where ur.user_id = #{userId}
+    </select>
+
+    <insert id="insertSelective" useGeneratedKeys="true" keyProperty="id" keyColumn="id"
+            parameterType="com.hotel.model.user.Role">
+        insert into `${prefix}role`
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="id != null">
+                id,
+            </if>
+            <if test="roleName != null">
+                role_name,
+            </if>
+            <if test="keyword != null">
+                keyword,
+            </if>
+            <if test="description != null">
+                description,
+            </if>
+            <if test="createDate != null">
+                create_date,
+            </if>
+        </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="id != null">
+                #{id,jdbcType=INTEGER},
+            </if>
+            <if test="roleName != null">
+                #{roleName,jdbcType=VARCHAR},
+            </if>
+            <if test="keyword != null">
+                #{keyword,jdbcType=VARCHAR},
+            </if>
+            <if test="description != null">
+                #{description,jdbcType=VARCHAR},
+            </if>
+            <if test="createDate != null">
+                #{createDate,jdbcType=TIMESTAMP},
+            </if>
+        </trim>
+    </insert>
+
+    <update id="updateSelective" parameterType="com.hotel.model.user.Role">
+        update `${prefix}role`
+        <set>
+            <if test="roleName != null">
+                role_name = #{roleName,jdbcType=VARCHAR},
+            </if>
+            <if test="keyword != null">
+                keyword = #{keyword,jdbcType=VARCHAR},
+            </if>
+            <if test="description != null">
+                description = #{description,jdbcType=VARCHAR},
+            </if>
+            <if test="createDate != null">
+                create_date = #{createDate,jdbcType=TIMESTAMP},
+            </if>
+            id = #{id,jdbcType=INTEGER}
+        </set>
+        where id = #{id,jdbcType=INTEGER}
+    </update>
+
+    <delete id="deleteById" parameterType="java.lang.Integer">
+        DELETE FROM `${prefix}role` WHERE id = #{id,jdbcType=INTEGER}
+    </delete>
+
+    <select id="selectByIds" resultType="java.lang.Integer">
+        select id
+        from `${prefix}role`
+        <where>
+            <if test="ids!=null and ids.size()>0">
+                <foreach collection="ids" open="id in(" close=")" item="id" separator=",">
+                    #{id}
+                </foreach>
+            </if>
+        </where>
+    </select>
+
+</mapper>

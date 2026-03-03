@@ -1,0 +1,156 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.hotel.manage.user.dao.mapper.UserInfoMapper">
+    <resultMap id="BaseResultMap" type="com.hotel.model.user.UserInfo">
+        <id column="id" jdbcType="INTEGER" property="id"/>
+        <result column="user_id" jdbcType="INTEGER" property="userId"/>
+        <result column="device_type" jdbcType="INTEGER" property="deviceType"/>
+        <result column="device_token" jdbcType="VARCHAR" property="deviceToken"/>
+        <result column="create_date" jdbcType="TIMESTAMP" property="createDate"/>
+        <result column="update_date" jdbcType="TIMESTAMP" property="updateDate"/>
+    </resultMap>
+
+
+    <sql id="Base_Column_List">
+        id,
+        user_id,
+        device_type,
+        device_token,
+        create_date,
+        update_date
+    </sql>
+
+    <select id="selectByUserId" parameterType="java.lang.Integer" resultMap="BaseResultMap">
+        select
+        <include refid="Base_Column_List"/>
+        from `${prefix}user_info`
+        where user_id = #{userId,jdbcType=INTEGER}
+    </select>
+
+    <select id="selectByUserIdAndDeviceType" resultMap="BaseResultMap">
+        select
+        <include refid="Base_Column_List"/>
+        from `${prefix}user_info`
+        where user_id = #{userId,jdbcType=INTEGER} and device_type = #{deviceType,jdbcType=INTEGER}
+    </select>
+
+    <select id="selectByCondition" resultMap="BaseResultMap">
+        select
+        <include refid="Base_Column_List"></include>
+        from
+        `${prefix}user_info`
+        where 1 = 1
+        <if test="userId != null">
+            and user_id = #{userId}
+        </if>
+        <if test="deviceType != null">
+            and device_type = #{deviceType}
+        </if>
+    </select>
+
+    <insert id="insertSelective" useGeneratedKeys="true" keyProperty="id" keyColumn="id"
+            parameterType="com.hotel.model.user.UserInfo">
+        insert into `${prefix}user_info`
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="id != null">
+                id,
+            </if>
+            <if test="userId != null">
+                user_id,
+            </if>
+            <if test="deviceType != null">
+                device_type,
+            </if>
+            <if test="deviceToken != null">
+                device_token,
+            </if>
+            <if test="createDate != null">
+                create_date,
+            </if>
+            <if test="updateDate != null">
+                update_date,
+            </if>
+        </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="id != null">
+                #{id,jdbcType=INTEGER},
+            </if>
+            <if test="userId != null">
+                #{userId,jdbcType=INTEGER},
+            </if>
+            <if test="deviceType != null">
+                #{deviceType,jdbcType=INTEGER},
+            </if>
+            <if test="deviceToken != null">
+                #{deviceToken,jdbcType=VARCHAR},
+            </if>
+            <if test="createDate != null">
+                #{createDate,jdbcType=TIMESTAMP},
+            </if>
+            <if test="updateDate != null">
+                #{updateDate,jdbcType=TIMESTAMP},
+            </if>
+        </trim>
+    </insert>
+
+    <update id="updateSelective" parameterType="com.hotel.model.user.UserInfo">
+        update `${prefix}user_info`
+        <set>
+            <if test="userId != null">
+                user_id = #{userId,jdbcType=INTEGER},
+            </if>
+            <if test="deviceType != null">
+                device_type =  #{deviceType,jdbcType=INTEGER},
+            </if>
+            <if test="deviceToken != null">
+                device_token = #{deviceToken,jdbcType=VARCHAR},
+            </if>
+            <if test="createDate != null">
+                create_date = #{createDate,jdbcType=TIMESTAMP},
+            </if>
+            <if test="updateDate != null">
+                update_date = #{updateDate,jdbcType=TIMESTAMP},
+            </if>
+            id = #{id,jdbcType=INTEGER}
+        </set>
+        where id = #{id,jdbcType=INTEGER}
+    </update>
+
+    <delete id="deleteById" parameterType="java.lang.Integer">
+        DELETE
+        FROM ${prefix}user_info
+        WHERE id = #{id,jdbcType=INTEGER}
+    </delete>
+
+    <delete id="deleteByUserIdAndDeviceType">
+        DELETE
+        FROM ${prefix}user_info
+        WHERE user_id = #{userId,jdbcType=INTEGER}
+          and role_id = #{deviceType,jdbcType=INTEGER}
+    </delete>
+
+    <select id="getByHotelId" resultMap="BaseResultMap">
+        select ui.*
+        from ${prefix}user_hotel uh
+                 left join ${prefix}user_info ui on uh.user_id = ui.user_id
+        where uh.hotel_id = #{hotelId} and ui.device_type = #{deviceType}
+    </select>
+
+    <select id="getByDeviceType" resultMap="BaseResultMap">
+        select ui.*
+        from ${prefix}user_hotel uh
+                 left join ${prefix}user_info ui on uh.user_id = ui.user_id
+        where ui.device_type = #{deviceType}
+    </select>
+
+    <select id="getByDeviceTypeAndUHID" resultMap="BaseResultMap">
+        select ui.*
+        from ${prefix}user u
+        right join ${prefix}user_info ui on u.id = ui.user_id
+        where ui.device_type = #{deviceType} AND u.UHID in
+        <foreach collection="uhids" open="(" close=")" separator="," item="uhid">
+            #{uhid}
+        </foreach>
+    </select>
+
+</mapper>

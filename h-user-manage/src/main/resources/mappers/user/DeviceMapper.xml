@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.hotel.manage.user.dao.mapper.DeviceMapper">
+    <resultMap id="BaseResultMap" type="com.hotel.model.user.Device">
+        <id column="id" jdbcType="INTEGER" property="id"/>
+        <result column="device_id" jdbcType="VARCHAR" property="deviceId"/>
+        <result column="create_date" jdbcType="TIMESTAMP" property="createDate"/>
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        `id`
+        ,
+        `device_id`,
+        `create_date`
+    </sql>
+
+    <select id="selectByDeviceGroupId" resultMap="BaseResultMap">
+        select d.*
+        from ${prefix}device d
+                 left join ${prefix}device_group_device gd on d.`id` = gd.`device_id`
+        where gd.group_id = #{groupId}
+    </select>
+
+</mapper>

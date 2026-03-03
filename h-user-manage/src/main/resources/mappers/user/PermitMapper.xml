@@ -1,0 +1,155 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.hotel.manage.user.dao.mapper.PermitMapper">
+    <resultMap id="BaseResultMap" type="com.hotel.model.user.Permit">
+        <id column="id" jdbcType="INTEGER" property="id"/>
+        <id column="parent_id" jdbcType="INTEGER" property="parentId"/>
+        <result column="permit_name" jdbcType="VARCHAR" property="permitName"/>
+        <result column="keyword" jdbcType="VARCHAR" property="keyword"/>
+        <result column="description" jdbcType="VARCHAR" property="description"/>
+        <result column="create_date" jdbcType="TIMESTAMP" property="createDate"/>
+    </resultMap>
+
+
+    <sql id="Base_Column_List">
+        id
+        ,
+        parent_id,
+        permit_name,
+        keyword,
+        description,
+        create_date
+    </sql>
+
+    <select id="selectByPrimaryKey" parameterType="java.lang.Integer" resultMap="BaseResultMap">
+        select
+        <include refid="Base_Column_List"/>
+        from `${prefix}permit`
+        where id = #{id,jdbcType=INTEGER}
+    </select>
+
+    <select id="selectByCondition" resultMap="BaseResultMap">
+        select
+        <include refid="Base_Column_List"></include>
+        from
+        `${prefix}permit`
+        where 1=1
+        <if test="permitName != null">
+            and permit_name like "%"#{permitName}"%"
+        </if>
+        <if test="keyword != null">
+            and keyword like "%"#{keyword}"%"
+        </if>
+        ORDER BY id ASC
+    </select>
+
+    <select id="selectByKeyword" resultMap="BaseResultMap">
+        select
+        <include refid="Base_Column_List"></include>
+        from
+        `${prefix}permit`
+        where keyword = #{keyword,jdbcType=VARCHAR}
+    </select>
+
+    <select id="getByUserId" resultMap="BaseResultMap">
+        select
+            p.*
+        from ${prefix}user_role ur
+        left join ${prefix}role_permit rp on ur.role_id=rp.role_id
+        right join ${prefix}permit p on rp.permit_id=p.id
+        where ur.user_id = #{userId}
+    </select>
+
+    <select id="getByRoleId" resultMap="BaseResultMap">
+        select
+            p.*
+        from ${prefix}role_permit rp
+        right join ${prefix}permit p on rp.permit_id=p.id
+        where rp.role_id = #{roleId}
+    </select>
+
+    <insert id="insertSelective" useGeneratedKeys="true" keyProperty="id" keyColumn="id"
+            parameterType="com.hotel.model.user.Permit">
+        insert into ${prefix}permit
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="id != null">
+                id,
+            </if>
+            <if test="parentId != null">
+                parent_id,
+            </if>
+            <if test="permitName != null">
+                permit_name,
+            </if>
+            <if test="keyword != null">
+                keyword,
+            </if>
+            <if test="description != null">
+                description,
+            </if>
+            <if test="createDate != null">
+                create_date,
+            </if>
+        </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="id != null">
+                #{id,jdbcType=INTEGER},
+            </if>
+            <if test="parentId != null">
+                #{parentId,jdbcType=INTEGER},
+            </if>
+            <if test="permitName != null">
+                #{permitName,jdbcType=VARCHAR},
+            </if>
+            <if test="keyword != null">
+                #{keyword,jdbcType=VARCHAR},
+            </if>
+            <if test="description != null">
+                #{description,jdbcType=VARCHAR},
+            </if>
+            <if test="createDate != null">
+                #{createDate,jdbcType=TIMESTAMP},
+            </if>
+        </trim>
+    </insert>
+
+    <update id="updateSelective" parameterType="com.hotel.model.user.Permit">
+        update ${prefix}permit
+        <set>
+            <if test="parentId != null">
+                parent_id = #{parentId,jdbcType=INTEGER},
+            </if>
+            <if test="permitName != null">
+                permit_name = #{permitName,jdbcType=VARCHAR},
+            </if>
+            <if test="keyword != null">
+                keyword = #{keyword,jdbcType=VARCHAR},
+            </if>
+            <if test="description != null">
+                description = #{description,jdbcType=VARCHAR},
+            </if>
+            <if test="createDate != null">
+                create_date = #{createDate,jdbcType=TIMESTAMP},
+            </if>
+            id = #{id,jdbcType=INTEGER}
+        </set>
+        where id = #{id,jdbcType=INTEGER}
+    </update>
+
+    <delete id="deleteById" parameterType="java.lang.Integer">
+        DELETE FROM ${prefix}permit WHERE id = #{id,jdbcType=INTEGER}
+    </delete>
+
+    <select id="selectByIds" resultType="java.lang.Integer">
+        select id
+        from `${prefix}permit`
+        <where>
+            <if test="ids!=null and ids.size()>0">
+                <foreach collection="ids" open="id in(" close=")" item="id" separator=",">
+                    #{id}
+                </foreach>
+            </if>
+        </where>
+    </select>
+
+</mapper>

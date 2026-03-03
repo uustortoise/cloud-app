@@ -1,0 +1,69 @@
+server:
+  port: 9527
+spring:
+  application:
+    name: h-gateway
+  config:
+    activate:
+      on-profile: dev
+  datasource:
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    url: jdbc:mysql://127.0.0.1:3306/hotel_u_manager?allowMultiQueries=true&useUnicode=true&characterEncoding=utf-8&zeroDateTimeBehavior=convertToNull&rewriteBatchedStatements=true
+    username: root
+    password: 123456
+  redis:
+    host: 192.168.1.7
+    port: 6379
+    database: 3
+    timeout: 5000
+  cloud:
+    gateway:
+      httpclient:
+        #http连接设置
+        pool:
+          max-connections: 5000 #最大连接数
+          #       max-life-time: 45000 #最大连接时间
+          acquire-timeout: 15000 #返回时间
+          max-idle-time: 10000 #最大空闲时间
+      globalcors:
+        add-to-simple-url-handler-mapping: true # 解决options请求被拦截问题
+        cors-configurations:
+          '[/**]':
+            allowed-origin-patterns: "*"  #允许所有ip跨域访问
+            allowedMethods: "*"  #允许所有请求方式
+            allowedHeaders: "*"  #允许任何头进行跨域
+            allowCredentials: true #允许携带cookie
+      discovery:
+        locator:
+          enabled: true # 开启从注册中心动态创建路由的功能，利用微服务名进行路由"
+          lower-case-service-id: true
+      routes:
+        - id: nxt-onboarding
+          uri: lb://nxt-onboarding
+          predicates:
+            - Path=/nxt/**
+          filters:
+            - StripPrefix=1    #请求转发的时候会去掉 /nxt访问路径
+        - id: user-manager
+          #uri: http://localhost:8761  #匹配后提供服务的路由地址 没有进行负载均衡
+          uri: lb://user-manage #匹配后提供服务的路由地址-------这里用的动态路由格式统一为 lb://注册进eureka服务中心的名字
+          predicates:
+            - Path=/**
+      default-filters:
+#        - DedupeResponseHeader=Vary Access-Control-Allow-Credentials Access-Control-Allow-Origin, RETAIN_UNIQUE
+        - DedupeResponseHeader=Access-Control-Allow-Credentials Access-Control-Allow-Origin, RETAIN_FIRST
+
+eureka:
+  client:
+    register-with-eureka: true
+    fetch-registry: true
+    service-url:
+      defaultZone: http://${eureka.host:localhost}:${eureka.port:19526}/eureka/
+  instance:
+    prefer-ip-address: true
+    instance-id: ${spring.cloud.client.ip-address}:${server.port}
+#    lease-renewal-interval-in-seconds: 5
+#    lease-expiration-duration-in-seconds: 15
+
+
+

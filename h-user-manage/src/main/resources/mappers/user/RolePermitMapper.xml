@@ -1,0 +1,99 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.hotel.manage.user.dao.mapper.RolePermitMapper">
+    <resultMap id="BaseResultMap" type="com.hotel.model.user.RolePermit">
+        <id column="id" jdbcType="INTEGER" property="id"/>
+        <result column="role_id" jdbcType="VARCHAR" property="roleId"/>
+        <result column="permit_id" jdbcType="VARCHAR" property="permitId"/>
+        <result column="create_date" jdbcType="TIMESTAMP" property="createDate"/>
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        id,
+        role_id,
+        permit_id,
+        create_date
+    </sql>
+
+    <select id="selectByPrimaryKey" parameterType="java.lang.Integer" resultMap="BaseResultMap">
+        select
+        <include refid="Base_Column_List"/>
+        from ${prefix}role_permit
+        where id = #{id,jdbcType=INTEGER}
+    </select>
+
+    <select id="selectByPermitId" parameterType="java.lang.Integer" resultMap="BaseResultMap">
+        select
+        <include refid="Base_Column_List"/>
+        from ${prefix}role_permit
+        where permit_id = #{permitId,jdbcType=INTEGER}
+    </select>
+
+    <select id="selectByRoleId" parameterType="java.lang.Integer" resultMap="BaseResultMap">
+        select
+        <include refid="Base_Column_List"/>
+        from ${prefix}role_permit
+        where role_id = #{roleId,jdbcType=INTEGER}
+    </select>
+
+    <insert id="insertSelective" useGeneratedKeys="true" keyProperty="id" keyColumn="id"
+            parameterType="com.hotel.model.user.RolePermit">
+        insert into ${prefix}role_permit
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="id != null">
+                id,
+            </if>
+            <if test="roleId != null">
+                role_id,
+            </if>
+            <if test="permitId != null">
+                permit_id,
+            </if>
+            <if test="createDate != null">
+                create_date,
+            </if>
+        </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="id != null">
+                #{id,jdbcType=INTEGER},
+            </if>
+            <if test="roleId != null">
+                #{roleId,jdbcType=INTEGER},
+            </if>
+            <if test="permitId != null">
+                #{permitId,jdbcType=INTEGER},
+            </if>
+            <if test="createDate != null">
+                #{createDate,jdbcType=TIMESTAMP},
+            </if>
+        </trim>
+    </insert>
+
+    <delete id="deleteById" parameterType="java.lang.Integer">
+        DELETE FROM ${prefix}role_permit WHERE id = #{id,jdbcType=INTEGER}
+    </delete>
+
+    <delete id="deleteByRoleId" parameterType="java.lang.Integer">
+        DELETE FROM ${prefix}role_permit WHERE role_id = #{roleId,jdbcType=INTEGER}
+    </delete>
+
+    <delete id="deleteByRoleIdAndPermitId" parameterType="java.lang.Integer">
+        DELETE FROM ${prefix}role_permit WHERE role_id = #{roleId,jdbcType=INTEGER} and permit_id = #{permitId,jdbcType=INTEGER}
+    </delete>
+
+    <insert id="insertList">
+        insert into `${prefix}role_permit` (role_id, permit_id)
+        VALUES
+        <foreach collection="permitIds" separator="," item="id">
+            (#{roleId},#{id})
+        </foreach>
+    </insert>
+
+    <delete id="deleteByPermitIds">
+        DELETE FROM ${prefix}role_permit WHERE role_id = #{roleId} AND permit_id in
+        <foreach collection="permitIds" open="(" close=")" separator="," item="id">
+            #{id}
+        </foreach>
+    </delete>
+
+</mapper>

@@ -1,0 +1,145 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.hotel.manage.user.dao.mapper.SurveyAnswerMapper">
+    <resultMap id="BaseResultMap" type="com.hotel.model.user.SurveyAnswer">
+        <id column="id" jdbcType="INTEGER" property="id"/>
+        <result column="user_id" jdbcType="INTEGER" property="userId"/>
+        <result column="survey_id" jdbcType="INTEGER" property="surveyId"/>
+        <result column="question_id" jdbcType="INTEGER" property="questionId"/>
+        <result column="key" jdbcType="INTEGER" property="key"/>
+        <result column="value" jdbcType="VARCHAR" property="value"/>
+        <result column="created_at" jdbcType="TIMESTAMP" property="createdAt"/>
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        id
+        ,
+        user_id,
+        survey_id,
+        question_id,
+        `key`,
+        `value`,
+        created_at
+    </sql>
+
+    <select id="selectByCondition" resultMap="BaseResultMap">
+        select
+        <include refid="Base_Column_List"></include>
+        from
+        `${prefix}surveys_answer`
+        where 1 = 1
+        <if test="userId != null">
+            and user_id = #{userId}
+        </if>
+        <if test="surveyId != null">
+            and survey_id = #{surveyId}
+        </if>
+        <if test="questionId != null">
+            and question_id = #{questionId}
+        </if>
+        <if test="key != null">
+            and `key` = #{key}
+        </if>
+        <if test="value != null">
+            and `value` like "%"#{value}"%"
+        </if>
+        <if test="createdAt != null">
+            and created_at = #{createdAt}
+        </if>
+    </select>
+
+    <insert id="insertSelective" useGeneratedKeys="true" keyProperty="id" keyColumn="id"
+            parameterType="com.hotel.model.user.SurveyAnswer">
+        insert into `${prefix}surveys_answer`
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="id != null">
+                id,
+            </if>
+            <if test="userId != null">
+                user_id,
+            </if>
+            <if test="surveyId != null">
+                survey_id,
+            </if>
+            <if test="questionId != null">
+                question_id,
+            </if>
+            <if test="key != null">
+                `key`,
+            </if>
+            <if test="value != null">
+                `value`,
+            </if>
+            <if test="createdAt != null">
+                created_at,
+            </if>
+        </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="id != null">
+                #{id,jdbcType=INTEGER},
+            </if>
+            <if test="userId != null">
+                #{userId,jdbcType=INTEGER},
+            </if>
+            <if test="surveyId != null">
+                #{surveyId,jdbcType=INTEGER},
+            </if>
+            <if test="questionId != null">
+                #{questionId,jdbcType=INTEGER},
+            </if>
+            <if test="key != null">
+                #{key,jdbcType=VARCHAR},
+            </if>
+            <if test="value != null">
+                #{value,jdbcType=VARCHAR},
+            </if>
+            <if test="createdAt != null">
+                #{createdAt,jdbcType=TIMESTAMP},
+            </if>
+        </trim>
+    </insert>
+
+    <update id="updateSelective" parameterType="com.hotel.model.user.SurveyAnswer">
+        update `${prefix}surveys_answer`
+        <set>
+            <if test="userId != null">
+                user_id = #{userId,jdbcType=INTEGER},
+            </if>
+            <if test="surveyId != null">
+                survey_id = #{surveyId,jdbcType=INTEGER},
+            </if>
+            <if test="questionId != null">
+                question_id = #{questionId,jdbcType=INTEGER},
+            </if>
+            <if test="key != null">
+                `key` = #{key,jdbcType=VARCHAR},
+            </if>
+            <if test="value != null">
+                `value` = #{value,jdbcType=VARCHAR},
+            </if>
+            <if test="createdAt != null">
+                created_at = #{createdAt,jdbcType=TIMESTAMP},
+            </if>
+            id = #{id,jdbcType=INTEGER}
+        </set>
+        where id = #{id,jdbcType=INTEGER}
+    </update>
+
+    <select id="selectLatestByUserAndQuestions" resultType="com.hotel.model.user.SurveyAnswer">
+        SELECT a.*
+        FROM `${prefix}surveys_answer` a
+        WHERE a.user_id = #{userId}
+        <if test="questionIds != null and questionIds.size() > 0">
+            AND a.question_id IN
+            <foreach collection="questionIds" item="qid" open="(" separator="," close=")">
+                #{qid}
+            </foreach>
+        </if>
+        AND a.created_at = (
+        SELECT MAX(s2.update_at)
+        FROM `${prefix}surveys_summary` s2
+        WHERE s2.user_id = #{userId}
+        )
+    </select>
+
+</mapper>

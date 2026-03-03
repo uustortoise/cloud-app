@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.hotel.onboarding.dao.mapper.RawDataMapper">
+    <resultMap id="BaseResultMap" type="com.hotel.model.nxt.RawData">
+        <result column="device_id" jdbcType="VARCHAR" property="deviceId"/>
+        <result column="value" jdbcType="FLOAT" property="value"/>
+        <result column="type" jdbcType="INTEGER" property="type"/>
+        <result column="time" jdbcType="TIMESTAMP" property="time"/>
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        device_id
+        ,
+        value,
+        type,
+        time
+    </sql>
+
+    <insert id="insertSelective" parameterType="com.hotel.model.nxt.RawData" useGeneratedKeys="false">
+        INSERT INTO `${prefix}nxt_rawdata` (device_id, value, type, time) VALUES (#{deviceId}, #{value,jdbcType=FLOAT}, #{type,jdbcType=FLOAT}, #{time})
+    </insert>
+
+</mapper>

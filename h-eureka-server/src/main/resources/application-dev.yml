@@ -1,0 +1,18 @@
+server:
+  port: 19526
+spring:
+  application:
+    name: h-eureka-server
+  config:
+    activate:
+      on-profile: dev
+
+eureka:
+  client:
+    register-with-eureka: false
+    fetch-registry: false
+    service-url:
+      defaultZone:  http://${eureka.host:localhost}:${eureka.port:19526}/eureka/
+  server:
+    enable-self-preservation: false # 是否开启自我保护模式,在开发阶段建议关闭自保护模式
+    eviction-interval-timer-in-ms: 60000 # 服务注册表清理间隔,单位毫秒,默认是 60*1000

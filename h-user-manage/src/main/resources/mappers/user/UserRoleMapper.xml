@@ -1,0 +1,101 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.hotel.manage.user.dao.mapper.UserRoleMapper">
+    <resultMap id="BaseResultMap" type="com.hotel.model.user.UserRole">
+        <id column="id" jdbcType="INTEGER" property="id"/>
+        <result column="user_id" jdbcType="VARCHAR" property="userId"/>
+        <result column="role_id" jdbcType="VARCHAR" property="roleId"/>
+        <result column="create_date" jdbcType="TIMESTAMP" property="createDate"/>
+    </resultMap>
+
+    <select id="selectByUserId" parameterType="java.lang.Integer" resultMap="BaseResultMap">
+        select id,
+               user_id,
+               role_id,
+               create_date
+        from ${prefix}user_role
+        where user_id = #{userId,jdbcType=INTEGER}
+    </select>
+
+    <select id="selectByUserIdAndRoleId" parameterType="java.lang.Integer" resultMap="BaseResultMap">
+        select
+        id, user_id, role_id, create_date
+        from ${prefix}user_role
+        where 1=1
+        <if test="roleId != null">
+            and role_id = #{roleId,jdbcType=INTEGER}
+        </if>
+        <if test="userId != null">
+            and user_id = #{userId,jdbcType=INTEGER}
+        </if>
+    </select>
+
+    <insert id="insertSelective" useGeneratedKeys="true" keyProperty="id" keyColumn="id"
+            parameterType="com.hotel.model.user.UserRole">
+        insert into ${prefix}user_role
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="id != null">
+                id,
+            </if>
+            <if test="userId != null">
+                user_id,
+            </if>
+            <if test="roleId != null">
+                role_id,
+            </if>
+            <if test="createDate != null">
+                create_date,
+            </if>
+        </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="id != null">
+                #{id,jdbcType=INTEGER},
+            </if>
+            <if test="userId != null">
+                #{userId,jdbcType=INTEGER},
+            </if>
+            <if test="roleId != null">
+                #{roleId,jdbcType=INTEGER},
+            </if>
+            <if test="createDate != null">
+                #{createDate,jdbcType=TIMESTAMP},
+            </if>
+        </trim>
+    </insert>
+
+    <delete id="deleteById" parameterType="java.lang.Integer">
+        DELETE
+        FROM ${prefix}user_role
+        WHERE id = #{id,jdbcType=INTEGER}
+    </delete>
+
+    <delete id="deleteByUserIdAndRoleId" parameterType="java.lang.Integer">
+        DELETE
+        FROM ${prefix}user_role
+        WHERE user_id = #{userId,jdbcType=INTEGER}
+          and role_id = #{roleId,jdbcType=INTEGER}
+    </delete>
+
+    <insert id="insertList">
+        insert into `${prefix}user_role` (user_id, role_id)
+        VALUES
+        <foreach collection="roleIds" separator="," item="id">
+            (#{userId},#{id})
+        </foreach>
+    </insert>
+
+    <delete id="deleteByRoleIds">
+        DELETE FROM ${prefix}user_role WHERE user_id = #{userId} AND role_id in
+        <foreach collection="roleIds" open="(" close=")" separator="," item="id">
+            #{id}
+        </foreach>
+    </delete>
+
+    <delete id="deleteByUserId" parameterType="java.lang.Integer">
+        DELETE
+        FROM ${prefix}user_role
+        WHERE user_id = #{userId,jdbcType=INTEGER}
+    </delete>
+
+
+</mapper>

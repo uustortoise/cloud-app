@@ -1,0 +1,94 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.hotel.manage.user.dao.mapper.DayIcopeMapper">
+    <resultMap id="BaseResultMap" type="com.hotel.model.user.DayIcope">
+        <id column="id" jdbcType="INTEGER" property="id"/>
+        <result column="group_id" jdbcType="INTEGER" property="groupId"/>
+        <result column="time" jdbcType="TIMESTAMP" property="time"/>
+        <result column="vision" jdbcType="INTEGER" property="vision"/>
+        <result column="ad8" jdbcType="INTEGER" property="ad8"/>
+        <result column="sppb" jdbcType="INTEGER" property="sppb"/>
+        <result column="mna" jdbcType="INTEGER" property="mna"/>
+        <result column="gds15" jdbcType="INTEGER" property="gds15"/>
+        <result column="hearing" jdbcType="INTEGER" property="hearing"/>
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        `id`,
+        group_id,
+        `time`,
+        vision,
+        ad8,
+        sppb,
+        mna,
+        gds15,
+        hearing
+    </sql>
+
+    <select id="selectAvgIcopeByGroupAndTimeRange" resultType="map">
+        SELECT AVG(vision)  AS vision,
+               AVG(ad8)     AS ad8,
+               AVG(sppb)    AS sppb,
+               AVG(mna)     AS mna,
+               AVG(gds15)   AS gds15,
+               AVG(hearing) AS hearing
+        FROM ${prefix}group_day_icope
+        WHERE group_id = #{groupId}
+          AND `time` &gt;= #{startTime} AND `time` &lt;= #{endTime}
+    </select>
+
+    <select id="selectStepAvg" resultMap="BaseResultMap">
+        SELECT
+            FLOOR(DATEDIFF(time, #{startTime}) / #{step}) AS id,
+            AVG(vision)  AS vision,
+            AVG(ad8)     AS ad8,
+            AVG(sppb)    AS sppb,
+            AVG(mna)     AS mna,
+            AVG(gds15)   AS gds15,
+            AVG(hearing) AS hearing
+        FROM ${prefix}group_day_icope
+        WHERE group_id = #{groupId}
+          AND time BETWEEN #{startTime} AND #{endTime}
+        GROUP BY id
+        ORDER BY id
+    </select>
+
+    <select id="selectRangeMinMax"
+            parameterType="int"
+            resultType="com.hotel.model.dto.IcopeRangeStat">
+
+        SELECT
+            MIN(avg_vision)  AS minVision,
+            MAX(avg_vision)  AS maxVision,
+
+            MIN(avg_ad8)     AS minAd8,
+            MAX(avg_ad8)     AS maxAd8,
+
+            MIN(avg_sppb)    AS minSppb,
+            MAX(avg_sppb)    AS maxSppb,
+
+            MIN(avg_mna)     AS minMna,
+            MAX(avg_mna)     AS maxMna,
+
+            MIN(avg_gds15)   AS minGds15,
+            MAX(avg_gds15)   AS maxGds15,
+
+            MIN(avg_hearing) AS minHearing,
+            MAX(avg_hearing) AS maxHearing
+        FROM (
+                 SELECT
+                     group_id,
+                     AVG(vision)  AS avg_vision,
+                     AVG(ad8)     AS avg_ad8,
+                     AVG(sppb)    AS avg_sppb,
+                     AVG(mna)     AS avg_mna,
+                     AVG(gds15)   AS avg_gds15,
+                     AVG(hearing) AS avg_hearing
+                 FROM ${prefix}group_day_icope
+                 WHERE time &gt;= DATE_SUB(NOW(), INTERVAL #{days} DAY)
+                 GROUP BY group_id
+             ) t
+
+    </select>
+
+</mapper>

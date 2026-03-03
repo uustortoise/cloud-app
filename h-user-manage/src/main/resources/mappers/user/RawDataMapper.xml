@@ -1,0 +1,129 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.hotel.manage.user.dao.mapper.RawDataMapper">
+    <resultMap id="BaseResultMap" type="com.hotel.model.nxt.RawData">
+        <result column="device_id" jdbcType="VARCHAR" property="deviceId"/>
+        <result column="value" jdbcType="DECIMAL" property="value"/>
+        <result column="type" jdbcType="INTEGER" property="type"/>
+        <result column="time" jdbcType="TIMESTAMP" property="time"/>
+        <result column="keyTime" jdbcType="VARCHAR" property="keyTime"/>
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        device_id
+        ,
+        `value`,
+        `type`,
+        `time`
+    </sql>
+
+    <insert id="insertSelective" useGeneratedKeys="true" keyProperty="id" keyColumn="id"
+            parameterType="com.hotel.model.nxt.RawData">
+        insert into `${prefix}nxt_rawdata`
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="deviceId != null">
+                device_id,
+            </if>
+            <if test="value != null">
+                `value`,
+            </if>
+            <if test="type != null">
+                `type`,
+            </if>
+            <if test="time != null">
+                `time`,
+            </if>
+        </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="deviceId != null">
+                #{deviceId,jdbcType=VARCHAR},
+            </if>
+            <if test="value != null">
+                #{value,jdbcType=DECIMAL},
+            </if>
+            <if test="type != null">
+                #{type,jdbcType=INTEGER},
+            </if>
+            <if test="time != null">
+                #{time,jdbcType=TIMESTAMP},
+            </if>
+        </trim>
+    </insert>
+
+    <select id="getDeviceMaxValueForTime" resultMap="BaseResultMap">
+        SELECT device_id,
+        type,
+        MAX(value) AS value,
+        toStartOfMinute(time) AS keyTime
+        FROM `${prefix}nxt_rawdata`
+        WHERE time &gt;= #{minTime}
+        <if test="maxTime != null and maxTime != ''">AND time &lt; #{maxTime}</if>
+        AND device_id in
+        <foreach collection="deviceIds" open="(" close=")" separator="," item="id">
+            #{id}
+        </foreach>
+        <if test="types != null and types.size() > 0">
+            AND type in
+            <foreach collection="types" open="(" close=")" separator="," item="t">
+                #{t}
+            </foreach>
+        </if>
+        GROUP BY
+        device_id,
+        type,
+        toStartOfMinute(time)
+        ORDER BY keyTime ASC ;
+    </select>
+
+    <select id="getDeviceAvgValueForTime" resultMap="BaseResultMap">
+        SELECT device_id,
+        type,
+        avg(value) AS value
+        FROM `${prefix}nxt_rawdata`
+        WHERE time &gt;= #{minTime}
+        <if test="maxTime != null and maxTime != ''">AND time &lt; #{maxTime}</if>
+        <if test="deviceIds != null and deviceIds.size() > 0">
+            AND device_id in
+            <foreach collection="deviceIds" open="(" close=")" separator="," item="id">
+                #{id}
+            </foreach>
+        </if>
+        <if test="types != null and types.size() > 0">
+            AND type in
+            <foreach collection="types" open="(" close=")" separator="," item="t">
+                #{t}
+            </foreach>
+        </if>
+        GROUP BY
+        device_id,
+        type;
+    </select>
+
+    <select id="getDeviceHourMaxValueForTime" resultMap="BaseResultMap">
+        SELECT device_id,
+        type,
+        MAX(value) AS value,
+        toStartOfHour(time) AS keyTime
+        FROM `${prefix}nxt_rawdata`
+        WHERE time &gt;= #{minTime}
+        <if test="maxTime != null and maxTime != ''">AND time &lt; #{maxTime}</if>
+        <if test="deviceIds != null and deviceIds.size() > 0">
+            AND device_id in
+            <foreach collection="deviceIds" open="(" close=")" separator="," item="id">
+                #{id}
+            </foreach>
+        </if>
+        <if test="types != null and types.size() > 0">
+            AND type in
+            <foreach collection="types" open="(" close=")" separator="," item="t">
+                #{t}
+            </foreach>
+        </if>
+        GROUP BY
+        device_id,
+        type,
+        toStartOfHour(time)
+        ORDER BY keyTime ASC ;
+    </select>
+
+</mapper>

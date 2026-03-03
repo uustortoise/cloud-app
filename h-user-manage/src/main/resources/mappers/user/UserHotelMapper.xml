@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.hotel.manage.user.dao.mapper.UserHotelMapper">
+    <resultMap id="BaseResultMap" type="com.hotel.model.user.UserHotel">
+        <id column="id" jdbcType="INTEGER" property="id"/>
+        <result column="user_id" jdbcType="VARCHAR" property="userId"/>
+        <result column="hotel_id" jdbcType="VARCHAR" property="hotelId"/>
+        <result column="hotel_name" jdbcType="VARCHAR" property="hotelName"/>
+        <result column="hotel_info" jdbcType="VARCHAR" property="hotelInfo"/>
+        <result column="create_date" jdbcType="TIMESTAMP" property="createDate"/>
+        <result column="update_date" jdbcType="TIMESTAMP" property="updateDate"/>
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        id,
+        user_id,
+        hotel_id,
+        hotel_name,
+        hotel_info,
+        create_date,
+        update_date
+    </sql>
+
+    <select id="selectByUserId" parameterType="java.lang.Integer" resultMap="BaseResultMap">
+        select
+        <include refid="Base_Column_List"/>
+        from ${prefix}user_hotel
+        where user_id = #{userId,jdbcType=INTEGER}
+    </select>
+
+    <delete id="deleteByUserId">
+        DELETE
+        FROM ${prefix}user_hotel
+        WHERE user_id = #{userId}
+    </delete>
+
+    <delete id="deleteByHotelIds">
+        DELETE FROM ${prefix}user_hotel WHERE user_id = #{userId} AND hotel_id in
+        <foreach collection="hotelIds" open="(" close=")" separator="," item="id">
+            #{id}
+        </foreach>
+    </delete>
+
+    <insert id="insertList">
+        insert into `${prefix}user_hotel` (user_id, hotel_id, hotel_name, hotel_info)
+        VALUES
+        <foreach collection="hotels" separator="," item="hotel">
+            (#{hotel.userId},#{hotel.hotelId},#{hotel.hotelName},#{hotel.hotelInfo})
+        </foreach>
+    </insert>
+
+    <update id="updateList">
+        <foreach collection="hotels" item="hotel" separator=";">
+            update `${prefix}user_hotel`
+            set
+            `hotel_name` = #{hotel.hotelName},
+            `hotel_info` = #{hotel.hotelInfo}
+            where
+            id = #{hotel.id}
+        </foreach>
+    </update>
+
+</mapper>

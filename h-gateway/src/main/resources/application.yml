@@ -1,0 +1,4 @@
+# 启用激活的文件
+spring:
+  profiles:
+    active: @spring.active@

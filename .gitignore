@@ -1,0 +1,22 @@
+### Java template
+# Compiled class file
+*.class
+
+# Log file
+*.log
+**/.logs/
+
+# Package Files #
+*/target/
+.idea/
+
+*/rebel.xml
+!/rebel.xml
+*.iml
+
+build/
+out/
+
+# macOS
+.DS_Store
+**/.DS_Store

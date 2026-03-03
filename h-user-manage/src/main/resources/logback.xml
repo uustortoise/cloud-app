@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<configuration>
+
+    <!-- 配置集中管理属性-->
+    <!--日志输出格式-->
+    <property name="pattern" value="[%-5level] %d{HH:mm:ss} %c %M %L --- %m%n"/>
+    <!--日志文件保存路径-->
+    <property name="log_dir" value=".logs"/>
+    <springProperty name="port" scope="context" source="server.port" defaultValue="0000"/>
+
+
+    <!-- 配置控制台日志输出的 appender -->
+    <appender name="console" class="ch.qos.logback.core.ConsoleAppender">
+        <!-- 日志消息格式配置-->
+        <encoder class="ch.qos.logback.classic.encoder.PatternLayoutEncoder">
+            <pattern>${pattern}</pattern>
+        </encoder>
+    </appender>
+
+    <!-- 输出到日志文件的 appender 日志拆分-->
+    <appender name="rollingFile" class="ch.qos.logback.core.rolling.RollingFileAppender">
+        <!-- 日志文件保存路径-->
+        <file>${log_dir}/h-user-manage/h-user-manage-${port}.log</file>
+        <!-- 日志消息格式配置 -->
+        <encoder class="ch.qos.logback.classic.encoder.PatternLayoutEncoder">
+            <pattern>${pattern}</pattern>
+        </encoder>
+        <!-- 指定拆分规则-->
+        <rollingPolicy class="ch.qos.logback.core.rolling.TimeBasedRollingPolicy">
+            <fileNamePattern>${log_dir}/h-user-manage/h-user-manage-${port}-%d{yyyy-MM-dd}.log</fileNamePattern>
+            <maxHistory>10</maxHistory>
+        </rollingPolicy>
+
+    </appender>
+
+    <!--root logger 默认debug级别-->
+    <root level="INFO">
+        <appender-ref ref="rollingFile"/>
+        <appender-ref ref="console"/>
+    </root>
+</configuration>

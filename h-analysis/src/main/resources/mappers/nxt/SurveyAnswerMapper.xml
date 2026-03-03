@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.hotel.analysis.dao.mapper.SurveyAnswerMapper">
+    <resultMap id="BaseResultMap" type="com.hotel.model.user.SurveyAnswer">
+        <id column="id" jdbcType="INTEGER" property="id"/>
+        <result column="user_id" jdbcType="INTEGER" property="userId"/>
+        <result column="survey_id" jdbcType="INTEGER" property="surveyId"/>
+        <result column="question_id" jdbcType="INTEGER" property="questionId"/>
+        <result column="key" jdbcType="INTEGER" property="key"/>
+        <result column="value" jdbcType="VARCHAR" property="value"/>
+        <result column="created_at" jdbcType="TIMESTAMP" property="createdAt"/>
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        id
+        ,
+        user_id,
+        survey_id,
+        question_id,
+        `key`,
+        `value`,
+        created_at
+    </sql>
+
+    <select id="selectLatestByUserAndQuestions" resultType="com.hotel.model.user.SurveyAnswer">
+        SELECT a.*
+        FROM `${prefix}surveys_answer` a
+        WHERE a.user_id = #{userId}
+        <if test="questionIds != null and questionIds.size() > 0">
+            AND a.question_id IN
+            <foreach collection="questionIds" item="qid" open="(" separator="," close=")">
+                #{qid}
+            </foreach>
+        </if>
+        AND a.created_at = (
+        SELECT MAX(s2.update_at)
+        FROM `${prefix}surveys_summary` s2
+        WHERE s2.user_id = #{userId}
+        )
+    </select>
+
+</mapper>

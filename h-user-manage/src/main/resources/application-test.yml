@@ -1,0 +1,123 @@
+server:
+  port: 19527
+
+spring:
+  main:
+    allow-bean-definition-overriding: true
+  config:
+    activate:
+      on-profile: test
+  application:
+    name: user-manage
+  jackson:
+    default-property-inclusion: non_null  # Json 返回结果不包含为空的属性
+  datasource:
+    dynamic:
+      primary: mysql #设置默认的数据源或者数据源组
+      strict: false #严格匹配数据源,默认false. true未匹配到指定数据源时抛异常,false使用默认数据源
+      datasource:
+        mysql:
+          driver-class-name: com.mysql.cj.jdbc.Driver
+          url: jdbc:mysql://127.0.0.1:3306/hotel_u_manager?allowMultiQueries=true&useUnicode=true&characterEncoding=utf-8&zeroDateTimeBehavior=convertToNull&rewriteBatchedStatements=true
+          username: root
+          password: 123456
+        clickhouse:
+          driverClassName: com.clickhouse.jdbc.ClickHouseDriver
+          url: jdbc:clickhouse://127.0.0.1:8123/h_rawdata?&charset=UTF-8
+          username: root
+          password: 123456
+
+
+  #  jpa:
+  #    database: mysql
+  #    show-sql: false #是否打印sql
+
+  redis:
+    host: 127.0.0.1
+    port: 6379
+    database: 2 # Redis数据库索引（默认为0）
+    timeout: 5000 # 连接超时时间（毫秒）
+
+  rabbitmq:
+    host: localhost
+    port: 5672
+    username: admin
+    password: 123456
+    # 开启生产者发布确认，确认消息已发送到交换机 Exchange
+    publisher-confirm-type: correlated
+    # 开启发布者返回，确认消息已发送到队列 Queue
+    publisher-returns: true
+    listener:
+      simple:
+        prefetch: 1          # 每次只能获取一条消息，处理完成才能获取下一个消息
+        concurrency: 3       # 每个 @ListenerContainer 的并发消费的线程数
+        max-concurrency: 15  # 每个 @ListenerContainer 允许的并发消费的线程数
+        # 重试策略相关配置
+        retry:
+          enabled: true #开启消费者重试
+          max-attempts: 3 #最大重试次数
+          initial-interval: 2000 #重试间隔时间
+
+# mybatis
+mybatis-plus:
+  global-config:
+    db-config:
+      table-prefix: h_
+  configuration-properties:
+    prefix: h_ # 自定义sql中表名带前缀
+  type-aliases-package: com.hotel.manage.*.entity  # mybatis 别名包扫描,配置需要读取的实体类
+  mapper-locations: classpath:mappers/**/*.xml  # mapper.xml文件位置,如果没有映射文件，请注释掉
+
+swagger:
+  path-mapping: /api/manage
+  enable: true
+  application-name: 后台管理服务
+  application-version: 1.0
+  application-description: 后台管理服务接口文档
+  try-host: http://${spring.cloud.client.ip-address}:${server.port}
+
+api:
+  tokenKey: "uiz-USJHV8W*rVtq"
+  ignore:
+    - "/api/manage/**"
+    - "/error"
+    - "/swagger**/**"
+    - "/webjars/**"
+    - "/v3/**"
+    - "/doc.html"
+  cors:
+    allowedOriginPatterns: #允许的请求域的地址
+      - "*"
+    allowCredentials: true
+    allowedHeaders: # 允许的请求头信息
+      - "*"
+    allowedMethods:
+      - GET
+      - POST
+      - DELETE
+      - PUT
+      - OPTIONS
+      - HEAD
+    maxAge: 3600   # 预检时间
+    filterPath: "/**"
+  hotel-url: "http://47.97.159.195/portal/hotel/api/"
+  #  hotel-url: "http://portal.nxtfuture.com/portal/hotel/api/"
+  hotel-token: 'Bearer eyJhbGciOiJIUzI1NiJ9.eyJ1c2VySWQiOiI2NGY1OWJiZGZiNmVkNzAwMTRkOTI0ZWIiLCJjbGllbnRJZCI6IjgxMDJlYjJhOGJmNWQxM2U0ZTY4NjA1OTUzNGZiMjY5YTMzNmZiMzM2M2E1N2M1MTg2ZDZhZDU2OGI3NjVlNGYiLCJjcmVhdGVkQXQiOiIyMDIzLTA5LTA0VDA4OjU2OjM4KzAwOjAwIn0.OO3iXSSanooLaA7If7z_XY-CiZKAZDmAGz1xQPdrOmw'
+  alionz-url: "https://care-shg.descampstechnology.com/alionz/api/"
+  alionz-user: "admin@alionz.com"
+  alionz-pwd: "Alionz2024!"
+
+eureka:
+  client:
+    register-with-eureka: true
+    fetch-registry: true
+    service-url:
+      defaultZone: http://${eureka.host:localhost}:${eureka.port:19526}/eureka/
+  instance:
+    prefer-ip-address: true
+    instance-id: ${spring.cloud.client.ip-address}:${server.port}
+#    lease-renewal-interval-in-seconds: 5
+#    lease-expiration-duration-in-seconds: 15
+
+deepseek:
+  api-key: sk-97dab88ac0f74910874fbfcc5389f24b

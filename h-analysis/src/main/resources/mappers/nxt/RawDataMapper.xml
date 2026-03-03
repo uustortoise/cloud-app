@@ -1,0 +1,189 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.hotel.analysis.dao.mapper.RawDataMapper">
+    <resultMap id="BaseResultMap" type="com.hotel.model.nxt.RawData">
+        <result column="device_id" jdbcType="VARCHAR" property="deviceId"/>
+        <result column="value" jdbcType="FLOAT" property="value"/>
+        <result column="lastValue" jdbcType="FLOAT" property="lastValue"/>
+        <result column="type" jdbcType="INTEGER" property="type"/>
+        <result column="time" jdbcType="TIMESTAMP" property="time"/>
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        device_id
+        ,
+        value,
+        type,
+        time
+    </sql>
+
+    <select id="getDeviceMaxValueForTime" resultMap="BaseResultMap" parameterType="map">
+        SELECT
+        device_id,
+        type,
+        time,
+        MAX(sub_value) AS value,
+        argMax(sub_value, sub_time) AS lastValue
+        FROM (
+        SELECT
+        device_id,
+        type,
+        toStartOfMinute(time) AS time,
+        value AS sub_value,
+        time AS sub_time
+        FROM ${prefix}nxt_rawdata
+        WHERE time &gt;= #{minTime}
+        <if test="maxTime != null and maxTime != ''">
+            AND time &lt; #{maxTime}
+        </if>
+        AND device_id IN
+        <foreach collection="deviceIds" item="id" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+        <if test="types != null and types.size() &gt; 0">
+            AND type IN
+            <foreach collection="types" item="t" open="(" separator="," close=")">
+                #{t}
+            </foreach>
+        </if>
+        ) AS sub
+        GROUP BY
+        device_id,
+        type,
+        time
+        ORDER BY
+        time ASC
+    </select>
+
+    <select id="getDeviceLastValueForTime" resultMap="BaseResultMap">
+        WITH ranked_data AS (
+        SELECT
+        t1.device_id,
+        t1.type,
+        t1.time,
+        t1.value,
+        toStartOfMinute(t1.time) AS minute,
+        ROW_NUMBER() OVER (PARTITION BY t1.device_id, toStartOfMinute(t1.time) ORDER BY t1.time DESC) AS
+        rn
+        FROM
+        `${prefix}nxt_rawdata` AS t1
+        WHERE
+        t1.time &gt;= #{minTime}
+        <if test="maxTime != null and maxTime != ''">AND t1.time &lt; #{maxTime}</if>
+        AND device_id in
+        <foreach collection="deviceIds" open="(" close=")" separator="," item="id">
+            #{id}
+        </foreach>
+        )
+        SELECT
+        device_id,
+        type,
+        minute AS time,
+        value AS value
+        FROM
+        ranked_data
+        WHERE
+        rn = 1
+        ORDER BY
+        device_id, time;
+    </select>
+
+    <select id="getDeviceAvgValueForTime" resultMap="BaseResultMap">
+        SELECT device_id,
+        type,
+        avg(value) AS value
+        FROM `${prefix}nxt_rawdata`
+        WHERE time &gt;= #{minTime}
+        <if test="maxTime != null and maxTime != ''">AND time &lt; #{maxTime}</if>
+        <if test="deviceIds != null and deviceIds.size() > 0">
+            AND device_id in
+            <foreach collection="deviceIds" open="(" close=")" separator="," item="id">
+                #{id}
+            </foreach>
+        </if>
+        <if test="types != null and types.size() > 0">
+            AND type in
+            <foreach collection="types" open="(" close=")" separator="," item="t">
+                #{t}
+            </foreach>
+        </if>
+        GROUP BY
+        device_id,
+        type;
+    </select>
+
+    <select id="getDeviceHourMaxValueForTime" resultMap="BaseResultMap">
+        SELECT
+        device_id,
+        type,
+        value,
+        hour_time as time
+        FROM (
+        SELECT
+        device_id,
+        type,
+        MAX(value) AS value,
+        toStartOfHour(time) AS hour_time
+        FROM `${prefix}nxt_rawdata`
+        WHERE time &gt;= #{minTime}
+        <if test="maxTime != null and maxTime != ''">
+            AND time &lt; #{maxTime}
+        </if>
+        <if test="deviceIds != null and deviceIds.size() > 0">
+            AND device_id IN
+            <foreach collection="deviceIds" open="(" close=")" separator="," item="id">
+                #{id}
+            </foreach>
+        </if>
+        <if test="types != null and types.size() > 0">
+            AND type IN
+            <foreach collection="types" open="(" close=")" separator="," item="t">
+                #{t}
+            </foreach>
+        </if>
+        GROUP BY
+        device_id,
+        type,
+        toStartOfHour(time)
+        ) AS t
+        ORDER BY hour_time ASC
+    </select>
+
+    <select id="getDeviceHourAvgValueForTime" resultMap="BaseResultMap">
+        SELECT
+        device_id,
+        type,
+        value,
+        hour_time as time
+        FROM (
+        SELECT
+        device_id,
+        type,
+        AVG(value) AS value,
+        toStartOfHour(time) AS hour_time
+        FROM `${prefix}nxt_rawdata`
+        WHERE time &gt;= #{minTime}
+        <if test="maxTime != null and maxTime != ''">
+            AND time &lt; #{maxTime}
+        </if>
+        <if test="deviceIds != null and deviceIds.size() > 0">
+            AND device_id IN
+            <foreach collection="deviceIds" open="(" close=")" separator="," item="id">
+                #{id}
+            </foreach>
+        </if>
+        <if test="types != null and types.size() > 0">
+            AND type IN
+            <foreach collection="types" open="(" close=")" separator="," item="t">
+                #{t}
+            </foreach>
+        </if>
+        GROUP BY
+        device_id,
+        type,
+        toStartOfHour(time)
+        ) AS t
+        ORDER BY hour_time ASC
+    </select>
+
+</mapper>

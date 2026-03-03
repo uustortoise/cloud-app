@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.hotel.manage.user.dao.mapper.GroupAnalysisDataMapper">
+    <resultMap id="BaseResultMap" type="com.hotel.model.user.GroupEventData">
+        <result column="id" jdbcType="INTEGER" property="id"/>
+        <result column="group_id" jdbcType="INTEGER" property="groupId"/>
+        <result column="last_location_id" jdbcType="VARCHAR" property="lastLocationId"/>
+        <result column="last_location_name" jdbcType="VARCHAR" property="lastLocationName"/>
+        <result column="final_event" jdbcType="VARCHAR" property="finalEvent"/>
+        <result column="data" jdbcType="VARCHAR" property="data"/>
+        <result column="event_type" jdbcType="INTEGER" property="eventType"/>
+        <result column="event_type_end" jdbcType="INTEGER" property="eventTypeEnd"/>
+        <result column="time" jdbcType="TIMESTAMP" property="time"/>
+        <result column="update_time" jdbcType="TIMESTAMP" property="updateTime"/>
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        id
+        group_id,
+        last_location_id,
+        last_location_name,
+        final_event,
+        data,
+        event_type,
+        event_type_end,
+        time,
+        update_time
+    </sql>
+
+</mapper>
